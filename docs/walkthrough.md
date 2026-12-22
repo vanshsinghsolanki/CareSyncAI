@@ -16,7 +16,7 @@ The review screen shows the draft cards beside the rendered page. Each card incl
 
 Find **Tab Wysolone** in the sample. The source line omits the dose and frequency. The extractor leaves those fields empty and marks the draft `FLAGGED_AMBIGUOUS`. Leave this item pending.
 
-A second useful example is **FOLLOW-UP CLINIC APPOINTMENTS**. The phrase is a heading in the sample PDF. If it appears as a task, choose **Reject** on that card. This is a false positive caused by keyword matching.
+Check **FOLLOW-UP CLINIC APPOINTMENTS** on the PDF. The extractor skips this heading and creates separate tasks for the visits listed below it.
 
 ## Turn a relative date into a calendar event
 
@@ -27,6 +27,8 @@ Find the line containing **Serum Creatinine & Electrolytes**. The words “in 2 
 3. Select **Calculate & Approve Date**. Return to **Timeline** and choose **Approved Timeline**. The example should now show **8 November 2026**.
 
 ![The sample discharge date plus 14 days gives a follow-up on 8 November 2026](images/follow-up.png)
+
+To check editing after approval, select **Edit** on the approved task, add a short note to its description and select **Save Changes**. Refresh the page and reopen **Approved Timeline** to confirm the change and the date.
 
 Select **Export .ICS** before marking the task complete. Open the downloaded file in a text editor and look for `DTSTART;VALUE=DATE:20261108`. This confirms the date without adding a fictional appointment to your personal calendar.
 

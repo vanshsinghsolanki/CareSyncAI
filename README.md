@@ -67,11 +67,11 @@ Choose **+ Upload Document**, select `demo_data/sample_discharge_summary.pdf` an
 | :--- | :--- |
 | Upload and read | [Document routes](app/routers/documents.py) validate uploads. The [parser](app/services/document_parser.py) extracts PDF text blocks, renders pages and uses OCR for images or pages without text. |
 | Identify draft tasks | The [extractor](app/services/entity_extractor.py) matches phrases, dates and time intervals using Python rules. The [timeline service](app/services/timeline_service.py) stores the original text, page number and coordinates. |
-| Check and review | The [conflict detector](app/services/conflict_detector.py) compares dates and times. The [review interface](app/static/js/app.js) lets a user inspect the source, set a date and approve or reject a draft. |
+| Check and review | The [conflict detector](app/services/conflict_detector.py) compares dates and times. The [review interface](app/static/js/app.js) lets a user inspect the source, set a date, approve or reject a draft and edit approved tasks. |
 | Save and export | [Task routes](app/routers/tasks.py) record review decisions and completion. The timeline service builds the iCalendar file. |
 | Ask a question | The [assistant](app/routers/assistant.py) selects a response from stored records using keyword rules. No external language model or API key is required. |
 
-**Where the rules fall short.** A heading such as “FOLLOW-UP CLINIC APPOINTMENTS” can become a draft because it contains scheduling keywords. OCR may also lose layout information. Compare each draft with the document before approving it.
+**Where the rules fall short.** The extractor skips section headings in the sample, but unfamiliar wording can still lead to misclassified tasks. OCR may also lose layout information. Compare each draft with the document before approving it.
 
 ## Tests
 
@@ -93,4 +93,4 @@ DATABASE_URL="sqlite:///./caresync-smoke.db" python run_tests.py
 
 **Team Rocket** · AI Fundamentals & Python Programming · MCA, Section E · KIET Deemed to be University · 2026–2028
 
-This is [Vansh Singh Solanki’s](https://github.com/vanshsinghsolanki) individual academic copy of the [team project](https://github.com/vrindajindal21/CareSyncAi). The application, tests and sample data come from [team revision `c06c5eb`](https://github.com/vrindajindal21/CareSyncAi/tree/c06c5eb5bc21d6bb78a11095ba3b30927c081e4d). This copy adds a project overview, a worked example and a guided demo.
+This is [Vansh Singh Solanki’s](https://github.com/vanshsinghsolanki) individual academic copy of the [team project](https://github.com/vrindajindal21/CareSyncAi). The application, tests and sample data come from [team revision `2091ff5`](https://github.com/vrindajindal21/CareSyncAi/tree/2091ff52634fca9117bca87cd055552550325d8a). This copy adds a project overview, a worked example and a guided demo.
