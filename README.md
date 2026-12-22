@@ -1,142 +1,96 @@
-# CareSync AI — AI-Powered Personalized Care Timeline & Health Task Orchestrator
+<div align="center">
 
-**MCA Capstone Project** | AI Fundamentals & Python Programming  
-**Team:** Team Rocket, MCA E, Batch 2026–2028, KIET University.
+<img src="docs/images/caresync.png" alt="CareSync AI monogram" width="68" height="68">
 
----
+# CareSync AI
 
-## 1. Overview & Problem Addressed
+**Turn discharge instructions into a timeline that a caregiver can check against the original document.**
 
-Post-hospitalization patients and family caregivers are overwhelmed by fragmented medical documents: physical discharge summaries, handwritten doctor slips, diagnostic laboratory reports, and verbal outpatient instructions. Non-clinical caregivers struggle to know **what** needs to be done, **when**, and in **what order**.
+`Python` · `FastAPI` · `SQLite` · `PyMuPDF` · `Tesseract OCR` · `JavaScript`
 
-**CareSync AI** is a safety-first, decision-support prototype that ingests medical documents, extracts actionable healthcare events (medications, appointments, laboratory tests, and instructions) with **100% source traceability**, detects operational scheduling conflicts, flags ambiguous instructions, and requires **human verification** before items become approved on an interactive chronological care timeline.
+[Run locally](#run-locally) · [Sample PDF](demo_data/sample_discharge_summary.pdf) · [Demo walkthrough](docs/walkthrough.md) · [Code guide](#code-guide) · [Tests](#tests)
 
----
+</div>
 
-## 2. Core Implemented Features
+A discharge summary might say “repeat in two weeks” without giving a calendar date. CareSync AI keeps the source line beside the draft task. A reviewer can check what the interval refers to, confirm the date and export the follow-up to a calendar.
 
-1. **Authentication & Role-Based Access Control (RBAC):**
-   - Supports `PATIENT`, `CAREGIVER`, and `CLINICIAN` roles.
-   - Granular caregiver relationship delegation (`VIEW_ONLY` vs. `EDIT_APPROVE`).
-   - Cross-patient boundary security preventing unauthorized access.
-2. **Medical Document Ingestion & Page Rendering:**
-   - Ingestion of PDF, PNG, JPG records (up to 10 MB limit).
-   - High-resolution page rendering to PNGs for instant side-by-side split-screen viewing.
-3. **Traceable Clinical Entity Extraction:**
-   - Extracts Medications, Lab Orders, Appointments, and General Care Instructions.
-   - **Zero-Guessing Safety Rule:** Missing dosages or frequencies are stored as `None`/`null` and flagged `FLAGGED_AMBIGUOUS`. The system never fabricates clinical details.
-   - **100% Source Traceability:** Every task persistently binds to document ID, page number, line coordinates, and verbatim source snippet.
-4. **Ambiguity & Conflict Engine:**
-   - Unanchored relative dates (e.g., *"Repeat in 2 weeks"*) are placed in a dedicated queue with an interactive date calculator modal.
-   - Same-day appointment scheduling collisions (e.g., two clinics at the same hour) are automatically flagged with warning banners.
-5. **Side-by-Side Verification Hub (Screen S-04):**
-   - Split-screen workspace: Draft task cards on left; interactive rendered document canvas with active yellow highlight box on right.
-   - Human verification actions: `Approve`, `Edit`, `Reject`.
-6. **Chronological Care Timeline & Adherence History:**
-   - Visual distinction: `UNVERIFIED` (Amber), `APPROVED` (Green), `FLAGGED` (Red), `COMPLETED` (Gray).
-   - Interactive checkbox marking tasks as completed or skipped with timestamped audit trail.
-7. **iCalendar (.ics) RFC 5545 Export:**
-   - Export approved care timeline tasks into Apple Calendar, Google Calendar, or Outlook.
+<img src="docs/images/follow-up.png" width="100%" alt="Worked example from the synthetic PDF. A reviewer confirms 25 October 2026 as the start date. The two-week follow-up falls on 8 November 2026.">
 
----
+> [!IMPORTANT]
+> **Academic prototype · Synthetic data only.** Use the included sample on a local machine. The application stores uploads and rendered pages under its static directory. Keep real patient records out of this demo.
 
-## 3. Technology Stack
+## What to try
 
-- **Backend:** Python 3.11+ / 3.12, FastAPI, SQLAlchemy ORM, Pydantic v2
-- **Document Processing & OCR:** PyMuPDF (`fitz`), Pillow, Tesseract OCR (`pytesseract`), ReportLab
-- **Database:** SQLite (with WAL mode & enforced Foreign Key constraints) / PostgreSQL ready
-- **Frontend:** Responsive Healthcare SPA (Vanilla JS + Modern Accessible CSS, WCAG 2.1 AA compliant)
-- **Zero Paid Cloud Dependencies:** Runs completely locally without third-party API keys or paid services.
+The [sample discharge summary](demo_data/sample_discharge_summary.pdf) contains three cases worth inspecting side by side.
 
----
+| In the document | What the reviewer sees | What to do in the demo |
+| :--- | :--- | :--- |
+| A medication with no dose or frequency | A **Needs clarification** flag and two empty fields | Inspect the original line and leave it unapproved. |
+| A lab follow-up “in 2 weeks” | An interval with no confirmed due date | Choose **Set Anchor Date**, check the interval and confirm the result. |
+| Two appointments at 10 AM on 10 November | A scheduling conflict on the timeline | Compare the two source lines before deciding which task to keep. |
 
-## 4. Installation & Quick Start
+The dashboard also tracks completed tasks and shows a summary of uploaded records. The assistant uses keywords to look up information in the selected profile. The calendar export includes **approved tasks with a date** as all-day events.
 
-### Prerequisites
-- Python 3.11 or 3.12
-- Pip and virtualenv (optional)
+## Run locally
 
-### Setup Instructions
+Use Python 3.11 or 3.12. The sample PDF already contains selectable text. For images and scanned pages, install the Tesseract executable separately and make sure `tesseract --version` works.
 
-1. **Clone or navigate to the project directory:**
-   ```powershell
-   cd "e:\team robot ai mse\project"
-   ```
+```bash
+git clone https://github.com/vanshsinghsolanki/CareSyncAI.git
+cd CareSyncAI
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
 
-2. **Install dependencies:**
-   ```powershell
-   pip install -r requirements.txt
-   ```
+<details>
+<summary>Windows PowerShell</summary>
 
-3. **Generate synthetic test discharge summary PDF:**
-   ```powershell
-   python demo_data/generate_samples.py
-   ```
+After cloning and opening the repository, run the following commands.
 
-4. **Run the Automated Verification Test Suite:**
-   ```powershell
-   python run_tests.py
-   ```
-   *(Or using pytest: `pytest -v`)*
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
 
-5. **Start the CareSync AI Application Server:**
-   ```powershell
-   python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
-   ```
+</details>
 
-6. **Open in Browser:**
-   Navigate to: [http://127.0.0.1:8000](http://127.0.0.1:8000)
+Open [CareSync AI](http://127.0.0.1:8000) in your browser. On a fresh database, choose **Register** and create a **Family Caregiver** account with fictional details. The prefilled sign-in fields alone do not create an account.
 
----
+Choose **+ Upload Document**, select `demo_data/sample_discharge_summary.pdf` and open the review screen. Follow the [guided demo](docs/walkthrough.md) to inspect a source line, resolve a date and check the exported file.
 
-## 5. Step-by-Step Live Demonstration Walkthrough
+## Code guide
 
-1. **Access Application:**
-   - Open [http://127.0.0.1:8000](http://127.0.0.1:8000).
-   - Sign in using prefilled demo credentials:
-     - **Email:** `caregiver.rajesh@example.com`
-     - **Password:** `password123`
-     - Click **Sign In to CareSync AI**.
+| Stage | Implementation |
+| :--- | :--- |
+| Upload and read | [Document routes](app/routers/documents.py) validate uploads. The [parser](app/services/document_parser.py) extracts PDF text blocks, renders pages and uses OCR for images or pages without text. |
+| Identify draft tasks | The [extractor](app/services/entity_extractor.py) matches phrases, dates and time intervals using Python rules. The [timeline service](app/services/timeline_service.py) stores the original text, page number and coordinates. |
+| Check and review | The [conflict detector](app/services/conflict_detector.py) compares dates and times. The [review interface](app/static/js/app.js) lets a user inspect the source, set a date and approve or reject a draft. |
+| Save and export | [Task routes](app/routers/tasks.py) record review decisions and completion. The timeline service builds the iCalendar file. |
+| Ask a question | The [assistant](app/routers/assistant.py) selects a response from stored records using keyword rules. No external language model or API key is required. |
 
-2. **Upload Medical Document:**
-   - Click **+ Upload Document** in the top navigation bar.
-   - Drag and drop or browse to select the synthetic sample PDF at:  
-     `demo_data/sample_discharge_summary.pdf`.
-   - Check the authorization confirmation checkbox and click **Upload & Extract Health Tasks**.
+**Where the rules fall short.** A heading such as “FOLLOW-UP CLINIC APPOINTMENTS” can become a draft because it contains scheduling keywords. OCR may also lose layout information. Compare each draft with the document before approving it.
 
-3. **Inspect Side-by-Side Review Hub:**
-   - Notice the split-screen view:
-     - **Left Pane:** Extracted draft tasks.
-     - **Right Pane:** The rendered discharge summary.
-   - Notice **Tab Wysolone**: Marked `NEEDS CLARIFICATION` with dosage set to `null` (demonstrating the Zero-Guessing rule).
-   - Notice **Serum Creatinine Test**: Flagged `PENDING DATE ANCHOR` for *"Repeat in 2 weeks"*.
-   - Click **Set Anchor Date** on the Serum Creatinine card. Select Discharge Date (`2026-10-25`), interval `14 days`, and confirm calculation (`2026-11-08`).
+## Tests
 
-4. **Verify Operational Conflicts:**
-   - Return to the **Timeline**.
-   - Notice the red alert banner on the appointments for `10-Nov-2026`:
-     *"Scheduling Collision: Multiple appointments on 2026-11-10 at the same time."* (Diabetes Clinic and Dietician OPD).
+The [pytest suite](tests/) covers registration, access checks, file handling, extraction and task review. Run it from the project root with the virtual environment active.
 
-5. **Approve Tasks & Mark Adherence:**
-   - Click **✓ Approve Task** on verified items. The badge turns green (`APPROVED`).
-   - Click the completion checkbox to record taking medication. Notice the audit log timestamp.
+```bash
+python -m pip install httpx
+python -m pytest -q
+```
 
-6. **Export Timeline to Calendar:**
-   - Click **📅 Export .ICS** in the top navigation bar to download the standard iCalendar file.
+> [!WARNING]
+> The separate [demo test runner](run_tests.py) drops and recreates tables in the configured database. To use it on macOS or Linux, give it a disposable database for that command only.
 
----
+```bash
+DATABASE_URL="sqlite:///./caresync-smoke.db" python run_tests.py
+```
 
-## 6. Healthcare Safety Guardrails & Compliance Notes
+## Project credits
 
-- **Non-Diagnostic Policy:** CareSync AI does not diagnose, triage, or modify treatments.
-- **Source Traceability:** Every task generated must have an unalterable link to the verbatim source text and page number.
-- **Zero Hallucination of Dosages:** Ambiguous dosages are never filled in by heuristics or language models without human sign-off.
-- **Verification Gate:** Unverified tasks cannot be synced or treated as approved until a human reviewer confirms them.
+**Team Rocket** · AI Fundamentals & Python Programming · MCA, Section E · KIET Deemed to be University · 2026–2028
 
----
-
-## 7. Known Limitations & Future Roadmap
-
-- **Cursive Handwriting:** The current release focuses on digital-native PDFs and machine-printed medical records. Unconstrained cursive handwriting OCR is an explicit research limitation.
-- **Direct EHR Integration:** FHIR / HL7 interoperability is scheduled for post-capstone evaluation.
-- **Mobile Native Wrapper:** Currently delivered as a responsive PWA; native iOS/Android builds are deferred.
+This is [Vansh Singh Solanki’s](https://github.com/vanshsinghsolanki) individual academic copy of the [team project](https://github.com/vrindajindal21/CareSyncAi). The application, tests and sample data come from [team revision `c06c5eb`](https://github.com/vrindajindal21/CareSyncAi/tree/c06c5eb5bc21d6bb78a11095ba3b30927c081e4d). This copy adds a project overview, a worked example and a guided demo.
